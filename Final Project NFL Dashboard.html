@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL Game's Center</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>body{background:#42070a}.navbar{background:#1a5096}.hero{background:#1a5096;color:rgb(12, 7, 43)}.card{border:0}.table th{white-space:nowrap}pre{max-height:350px;overflow:auto}</style>
+</head>
+<body>
+<nav class="navbar navbar-dark"><div class="container"><a class="navbar-brand fw-bold" href="#">NFL Game's Center</a><div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-light active" id="gamesTab">Scores &amp; Schedule</button><button class="btn btn-outline-light" id="standingsTab">NFL Standings</button><button class="btn btn-outline-light" id="compareTab">Team Comparison</button></div></div></nav>
+<header class="hero py-5"><div class="container"><p class="text-uppercase small text-white-50 mb-2">Football dashboard</p><h1>Every Matchup! Every Team!</h1><p class="mb-0 text-white-50">Explore NFL results and upcoming games by date.</p></div></header>
+<main class="container py-4"><section class="card shadow-sm p-4 mb-4"><h2 class="h5">API Authentication</h2><label for="apiKey" class="form-label">API key</label><input id="apiKey" type="password" class="form-control" placeholder="Enter your BigBallsData API key" autocomplete="off" spellcheck="false"><div class="form-text">Enter your key once to use all three sections. Your key is not saved.</div></section><div id="gamesPanel">
+<section class="card shadow-sm p-4 mb-4"><h2 class="h5">Game filters</h2>
+<form id="filters" class="row g-3 align-items-end">
+
+<div class="col-md-4"><label for="date" class="form-label">Game date</label><input id="date" type="date" value="2026-11-26" required class="form-control"></div>
+<div class="col-md-3"><label for="status" class="form-label">Game status</label><select id="status" class="form-select"><option value="finished">Finished</option><option value="scheduled">Scheduled</option><option value="">All statuses</option></select></div>
+<div class="col-md-2"><label for="limit" class="form-label">Limit</label><input id="limit" type="number" min="1" max="10" value="10" required class="form-control"></div>
+<div class="col-md-3"><button id="load" class="btn btn-primary w-100" type="submit">Load games</button></div>
+</form></section>
+<div class="row g-3 mb-4"><div class="col-4"><div class="card p-3 shadow-sm"><small>Loaded games</small><strong class="fs-3" id="total">0</strong></div></div><div class="col-4"><div class="card p-3 shadow-sm"><small>Finished</small><strong class="fs-3" id="finished">0</strong></div></div><div class="col-4"><div class="card p-3 shadow-sm"><small>Scheduled</small><strong class="fs-3" id="scheduled">0</strong></div></div></div>
+<section class="card shadow-sm p-4"><div class="row g-3 mb-3 align-items-end"><div class="col-md-4"><h2 class="h5 mb-0">Matchups</h2></div><div class="col-md-4"><label for="search" class="form-label">Search teams</label><input id="search" class="form-control" placeholder="e.g. Packers"></div><div class="col-md-4"><label for="sort" class="form-label">Sort by</label><select id="sort" class="form-select"><option value="team">Home team (A–Z)</option><option value="score">Total score (highest first)</option></select></div></div>
+<div id="message" class="alert alert-secondary" role="status">Select a date and load games.</div><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Date / time</th><th>Away team</th><th>Score (away – home)</th><th>Home team</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+</div><div id="standingsPanel" hidden>
+<section class="card shadow-sm p-4 mb-4"><h2>NFL Standings</h2><form id="standForm" class="row g-3 align-items-end"><div class="col-md-6"><label for="season" class="form-label">Season</label><select id="season" required class="form-select"><option value="2026" selected>2026</option><option value="2025">2025</option></select></div><div class="col-md-6"><button id="standLoad" class="btn btn-primary w-100">Load standings</button></div></form></section>
+<section class="card shadow-sm p-4"><div class="row g-3 mb-3"><div class="col-md-3"><label for="teamSearch">Team search</label><input id="teamSearch" class="form-control" placeholder="Packers"></div><div class="col-md-3"><label for="conf">Conference</label><select id="conf" class="form-select"><option value="">All conferences</option><option>AFC</option><option>NFC</option></select></div><div class="col-md-3"><label for="divFilter">Division</label><select id="divFilter" class="form-select"><option value="">All divisions</option></select></div><div class="col-md-3"><label for="standSort">Sort by</label><select id="standSort" class="form-select"><option value="team">Team (A–Z)</option><option value="division">Division</option><option value="conference">Conference</option><option value="wins">Wins (high to low)</option><option value="losses">Losses (high to low)</option><option value="ties">Ties (high to low)</option><option value="pct">Win percentage</option></select></div></div>
+<div id="standMessage" class="alert alert-secondary" role="status">Select a season and load standings.</div><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Rank</th><th>Team</th><th>Conference</th><th>Division</th><th>W</th><th>L</th><th>T</th><th>PCT</th><th>PF</th><th>PA</th></tr></thead><tbody id="standRows"></tbody></table></div></section></div><div id="comparePanel" hidden><section class="card shadow-sm p-4 mb-4"><h2>Team Comparison</h2><p class="text-secondary">Choose up to 10 teams and seasons. Compare different teams or the same franchise across years.</p><form id="compareForm"><div id="choices"></div><div class="d-flex flex-wrap gap-2 mt-3"><button type="button" id="addChoice" class="btn btn-outline-primary">+ Add team / season</button><button id="compareLoad" class="btn btn-primary">Compare teams</button></div></form></section><section class="card shadow-sm p-4"><div id="compareMessage" class="alert alert-secondary" role="status">Select teams and seasons.</div><div class="row g-3 mb-3"><div class="col-md-6"><label for="compareSort">Sort by</label><select id="compareSort" class="form-select"></select></div><div class="col-md-6"><label for="compareDirection">Order</label><select id="compareDirection" class="form-select"><option value="desc">Highest / Z–A first</option><option value="asc">Lowest / A–Z first</option></select></div></div><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Team</th><th>Season</th><th>Conference</th><th>Division</th><th>League Rank</th><th>W</th><th>L</th><th>T</th><th>PCT</th><th>PF</th><th>PA</th><th>Point diff.</th><th>Result</th></tr></thead><tbody id="compareRows"></tbody></table></div><h3 class="h5 mt-3">Winning percentage comparison</h3><div id="compareChart"></div></section></div></main>
+<script>
+const $ = id => document.getElementById(id);
+function getApiKey() {
+  const key = $('apiKey').value.trim();
+  if (!key) {
+    $('apiKey').focus();
+    throw new Error('Please enter your API key.');
+  }
+  return key;
+}
+let games = [];
+
+function teamName(team) {
+  if (typeof team === 'string') return team;
+  return team?.name ?? team?.full_name ?? team?.display_name ?? team?.abbreviation ?? 'Unknown team';
+}
+function normalize(m) {
+  return {
+    home: teamName(m.home_team ?? m.homeTeam ?? m.teams?.home ?? m.home),
+    away: teamName(m.away_team ?? m.awayTeam ?? m.teams?.away ?? m.away),
+    homeScore: m.home_score ?? m.homeScore ?? m.score?.home ?? m.scores?.home ?? m.home_team?.score ?? null,
+    awayScore: m.away_score ?? m.awayScore ?? m.score?.away ?? m.scores?.away ?? m.away_team?.score ?? null,
+    date: m.start_time ?? m.startTime ?? m.scheduled_at ?? m.kickoff ?? m.date ?? m.start_date ?? '',
+    status: String(m.status?.name ?? m.status ?? 'unknown').toLowerCase()
+  };
+}
+function numberScore(x) { return x !== null && x !== '' && Number.isFinite(Number(x)) ? Number(x) : null; }
+function totalScore(g) { const a=numberScore(g.awayScore), h=numberScore(g.homeScore); return a===null||h===null ? -1 : a+h; }
+function dateValue(g) { return Date.parse(g.date) || 0; }
+function message(text, type='secondary') { $('message').className='alert alert-'+type; $('message').textContent=text; }
+function render() {
+  const q=$('search').value.toLowerCase().trim();
+  const filtered=games.filter(g=>(g.home+' '+g.away).toLowerCase().includes(q));
+  const sorts={team:(a,b)=>a.home.localeCompare(b.home),score:(a,b)=>totalScore(b)-totalScore(a)};
+  filtered.sort(sorts[$('sort').value]);
+  $('rows').replaceChildren();
+  for(const g of filtered){
+    const row=$('rows').insertRow();
+    const date=Number.isFinite(Date.parse(g.date))?new Date(g.date).toLocaleString():g.date||'—';
+    const score=totalScore(g)<0?'—':`${g.awayScore} – ${g.homeScore}`;
+    for(const value of [date,g.away,score,g.home]) row.insertCell().textContent=value;
+    const badge=document.createElement('span'); badge.className='badge text-bg-'+(g.status==='finished'?'success':g.status==='scheduled'?'primary':'secondary'); badge.textContent=g.status; row.insertCell().append(badge);
+  }
+  $('total').textContent=games.length;
+  $('finished').textContent=games.filter(g=>g.status==='finished').length;
+  $('scheduled').textContent=games.filter(g=>g.status==='scheduled').length;
+  return filtered.length;
+}
+
+$('filters').addEventListener('submit',async event=>{
+  event.preventDefault();  $('load').disabled=true; games=[]; render();  message('Loading games…','info');
+  const params=new URLSearchParams({sport:'american_football',league:'NFL',date:$('date').value,limit:$('limit').value});
+  if($('status').value) params.set('status',$('status').value);
+  try {
+    const response=await fetch('https://api.bigballsdata.com/v1/matches?'+params,{headers:{Authorization:'Bearer '+getApiKey(),Accept:'application/json'}});
+    if(!response.ok) throw new Error('API returned HTTP '+response.status);
+    const json=await response.json(); 
+    const list=Array.isArray(json)?json:json.data?.matches??json.data?.items??json.data??json.matches??json.results??json.items;
+    if(!Array.isArray(list)) throw new Error('Unrecognized response structure.');
+    games=list.map(normalize); const count=render(); message(count+' of '+games.length+' games shown.',games.length?'success':'secondary');
+  } catch(error){ message(error.message+' — Check your key, endpoint, network and API CORS permissions.','danger'); }
+  finally { $('load').disabled=false; }
+});
+for(const id of ['search','sort']) $(id).addEventListener('input',()=>{const n=render();if(games.length)message(n+' of '+games.length+' games shown.','success');});
+
+
+let standings=[];
+const divisions=['AFC East','AFC North','AFC South','AFC West','NFC East','NFC North','NFC South','NFC West'];
+for(const d of divisions) $('divFilter').add(new Option(d,d));
+for(const tab of ['games','standings','compare']) $(tab+'Tab').addEventListener('click',()=>{for(const t of ['games','standings','compare']){ $(t+'Panel').hidden=t!==tab; $(t+'Tab').classList.toggle('active',t===tab); }});
+const pick=(...items)=>items.find(v=>v!==undefined&&v!==null&&v!=='');
+const num=v=>v===undefined||v===null||v===''||!Number.isFinite(Number(v))?null:Number(v);
+function label(v){return typeof v==='object'&&v!==null?String(pick(v.full_name,v.display_name,v.name,v.abbreviation,v.code,v.label)??''):String(v??'');}
+function normalizeStanding(r){
+ const stats={...r.record,...r.stats,...r.statistics};
+ const team=label(pick(r.team_name,r.team_display_name,r.team_full_name,r.team?.full_name,r.team?.name,r.team?.display_name,r.name,r.team,r.team_abbreviation,r.team_id))||'Unknown team';
+ let conference=label(pick(r.conference,r.conference_name,r.team?.conference,r.conference_abbreviation,r.group?.conference)).toUpperCase();
+ let division=label(pick(r.division,r.division_name,r.team?.division,r.division_abbreviation,r.group?.division));
+ if(conference.includes('AMERICAN'))conference='AFC'; if(conference.includes('NATIONAL'))conference='NFC';
+ const confMatch=(conference+' '+division).match(/\b(AFC|NFC)\b/i); if(confMatch)conference=confMatch[1].toUpperCase();
+ const direction=division.match(/east|west|north|south/i); if(direction&&conference)division=conference+' '+direction[0][0].toUpperCase()+direction[0].slice(1).toLowerCase();
+ const wins=num(pick(r.wins,r.win,r.w,stats.wins,stats.w,r.won)),losses=num(pick(r.losses,r.loss,r.l,stats.losses,stats.l,r.lost)),ties=num(pick(r.ties,r.draws,r.t,stats.ties,stats.t,r.tied));
+ let pct=num(pick(r.win_pct,r.win_percentage,r.winning_percentage,r.pct,stats.win_pct,stats.win_percentage,r.win_percent,r.win_pct_decimal));
+ if(pct!==null&&pct>1)pct/=100;
+ if(pct===null&&wins!==null&&losses!==null&&ties!==null&&wins+losses+ties>0)pct=(wins+ties/2)/(wins+losses+ties);
+ return {team,conference,division,wins,losses,ties,pct,rank:num(pick(r.rank,r.position)),pf:num(pick(r.points_for,r.pf,stats.points_for)),pa:num(pick(r.points_against,r.pa,stats.points_against))};
+}
+function extractStandings(root){
+ const out=[];
+ function walk(node,ctx={}){
+  if(Array.isArray(node)){node.forEach(x=>walk(x,ctx));return;}
+  if(!node||typeof node!=='object')return;
+  const record=node.record??node.stats??node.statistics??{};
+  const hasTeam=pick(node.team,node.team_name,node.team_id,node.team_abbreviation,node.team_display_name,node.team_full_name,node.name);
+  const hasRecord=pick(node.wins,node.win,node.w,node.won,record.wins,record.w,node.losses,node.loss,node.rank,node.win_pct)!==undefined;
+  if(hasTeam&&hasRecord){out.push({...ctx,...node});return;}
+  const name=label(pick(node.name,node.label,node.abbreviation));
+  const conference=pick(node.conference,node.conference_name, /^(AFC|NFC)$/i.test(name)?name:undefined,ctx.conference);
+  const division=pick(node.division,node.division_name,/east|west|north|south/i.test(name)?name:undefined,ctx.division);
+  for(const [key,value] of Object.entries(node)){
+   if(value&&typeof value==='object')walk(value,{conference:/^(AFC|NFC)$/i.test(key)?key:conference,division:/^(?:(?:AFC|NFC) )?(East|West|North|South)$/i.test(key)?key:division});
+  }
+ }
+ walk(root);return out;
+}
+function standNotice(text,type='secondary'){$('standMessage').className='alert alert-'+type;$('standMessage').textContent=text;}
+function renderStandings(){
+ const q=$('teamSearch').value.trim().toLowerCase(),c=$('conf').value,d=$('divFilter').value,k=$('standSort').value;
+ const list=standings.filter(r=>r.team.toLowerCase().includes(q)&&(!c||r.conference===c)&&(!d||r.division===d));
+ const cmp=(a,b,key,desc=false)=>a[key]==null?b[key]==null?0:1:b[key]==null?-1:typeof a[key]==='string'?a[key].localeCompare(b[key]):(a[key]-b[key])*(desc?-1:1);
+ list.sort((a,b)=>cmp(a,b,k,['wins','losses','ties','pct'].includes(k))||cmp(a,b,'rank')||cmp(a,b,'team'));
+ $('standRows').replaceChildren();for(const r of list){const row=$('standRows').insertRow();for(const v of [r.rank,r.team,r.conference,r.division,r.wins,r.losses,r.ties,r.pct===null?null:r.pct.toFixed(3),r.pf,r.pa])row.insertCell().textContent=v??'—';}
+ standNotice(list.length+' of '+standings.length+' teams shown.',list.length?'success':'secondary');
+}
+$('standForm').addEventListener('submit',async e=>{e.preventDefault();$('standLoad').disabled=true;standings=[]; $('teamSearch').value=''; $('conf').value=''; $('divFilter').value='';renderStandings();standNotice('Loading standings…','info');try{
+ const params=new URLSearchParams({league:'NFL',season:$('season').value,sport:'american_football'});
+ const response=await fetch('https://api.bigballsdata.com/v1/standings?'+params,{headers:{Authorization:'Bearer '+getApiKey(),Accept:'application/json'}});
+ const raw=await response.text();let json;try{json=JSON.parse(raw);}catch{throw new Error('HTTP '+response.status+' — API returned non-JSON data.');}if(!response.ok)throw new Error('HTTP '+response.status+' — '+(json.error?.message??json.message??json.error?.code??'Check API access and season availability.'));
+ const rows=extractStandings(json);
+ if(!rows.length){if(Array.isArray(json.rows)&&!json.rows.length){standNotice('No standings returned for this season.');return;}throw new Error('No team records recognized.');}
+ standings=rows.map(normalizeStanding);renderStandings();
+ }catch(err){standNotice(err.message+' Check API access, season availability and CORS.','danger');}finally{$('standLoad').disabled=false;}});
+for(const id of ['teamSearch','conf','divFilter','standSort'])$(id).addEventListener('input',()=>{if(standings.length)renderStandings();});
+
+const franchises = [
+['Arizona Cardinals','ARI','Cardinals','Phoenix Cardinals','St. Louis Cardinals'],['Atlanta Falcons','ATL','Falcons'],['Baltimore Ravens','BAL','Ravens'],['Buffalo Bills','BUF','Bills'],['Carolina Panthers','CAR','Panthers'],['Chicago Bears','CHI','Bears'],['Cincinnati Bengals','CIN','Bengals'],['Cleveland Browns','CLE','Browns'],['Dallas Cowboys','DAL','Cowboys'],['Denver Broncos','DEN','Broncos'],['Detroit Lions','DET','Lions'],['Green Bay Packers','GB','GNB','Packers'],['Houston Texans','HOU','Texans'],['Indianapolis Colts','IND','Colts','Baltimore Colts'],['Jacksonville Jaguars','JAX','JAC','Jaguars'],['Kansas City Chiefs','KC','KAN','Chiefs'],['Las Vegas Raiders','LV','LVR','OAK','Raiders','Oakland Raiders','Los Angeles Raiders'],['Los Angeles Chargers','LAC','SD','SDG','Chargers','San Diego Chargers'],['Los Angeles Rams','LAR','LA','STL','Rams','St. Louis Rams','Cleveland Rams'],['Miami Dolphins','MIA','Dolphins'],['Minnesota Vikings','MIN','Vikings'],['New England Patriots','NE','NWE','Patriots','Boston Patriots'],['New Orleans Saints','NO','NOR','Saints'],['New York Giants','NYG','Giants'],['New York Jets','NYJ','Jets'],['Philadelphia Eagles','PHI','Eagles'],['Pittsburgh Steelers','PIT','Steelers'],['San Francisco 49ers','SF','SFO','49ers'],['Seattle Seahawks','SEA','Seahawks'],['Tampa Bay Buccaneers','TB','TAM','Buccaneers','Bucs'],['Tennessee Titans','TEN','Titans','Houston Oilers','Tennessee Oilers'],['Washington Commanders','WAS','WSH','Commanders','Washington Football Team','Washington Redskins','Redskins']];
+const canonical=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function matchesFranchise(raw, normalized, franchise){
+ const aliases=franchise.map(canonical);
+ return [normalized.team,raw.team_name,raw.team_abbreviation,raw.team?.abbreviation,raw.team?.code,raw.team?.name,raw.team?.full_name,raw.team?.display_name,raw.team?.nickname,raw.team?.short_name].some(v=>aliases.includes(canonical(v)));
+}
+
+let comparison=[], busy=false;
+const metrics={team:'Team name',year:'Season',conference:'Conference',division:'Division',wins:'Wins',losses:'Losses',ties:'Ties',pct:'Winning percentage',pf:'Points for',pa:'Points against',diff:'Point differential'};
+for(const [key,name] of Object.entries(metrics)) $('compareSort').add(new Option(name,key));
+$('compareSort').value='pct';
+function noticeCompare(text,type='secondary'){ $('compareMessage').className='alert alert-'+type; $('compareMessage').textContent=text; }
+function updateChoices(){const rows=[...$('choices').children]; $('addChoice').disabled=busy||rows.length>=10; rows.forEach((r,i)=>{r.querySelector('label').textContent='Team '+(i+1);r.querySelector('button').disabled=busy||rows.length<=1;});}
+function addChoice(team=11,year=2025){if($('choices').children.length>=10)return;const row=document.createElement('div');row.className='row g-2 align-items-end mb-3';row.innerHTML='<div class="col-md-6"><label class="form-label">Team</label><select class="form-select" aria-label="Team"></select></div><div class="col-md-4"><label class="form-label">Season</label><select class="form-select" aria-label="Season" required><option value="2025">2025</option><option value="2026">2026</option></select></div><div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100">Remove</button></div>';const select=row.querySelector('select'),input=row.querySelector('select[aria-label="Season"]');franchises.forEach((f,i)=>select.add(new Option(f[0],i)));select.value=team;input.value=year;row.querySelector('button').onclick=()=>{row.remove();updateChoices();};$('choices').append(row);updateChoices();}
+addChoice(11,2025);addChoice(11,2026);$('addChoice').onclick=()=>addChoice();
+function renderComparison(){const k=$('compareSort').value,dir=$('compareDirection').value==='asc'?1:-1;const list=[...comparison].sort((a,b)=>{const x=a[k],y=b[k];return x==null||x===''?y==null||y===''?0:1:y==null||y===''?-1:dir*(typeof x==='string'?x.localeCompare(y):x-y);});$('compareRows').replaceChildren();$('compareChart').replaceChildren();for(const r of list){const row=$('compareRows').insertRow();for(const v of [r.team,r.year,r.conference,r.division,r.rank,r.wins,r.losses,r.ties,r.pct==null?null:r.pct.toFixed(3),r.pf,r.pa,r.diff,r.result])row.insertCell().textContent=v??'—';const line=document.createElement('div');line.className='mb-3';const label=document.createElement('div');label.textContent=r.team+' · '+r.year+' — '+(r.pct==null?'N/A':(r.pct*100).toFixed(1)+'%');line.append(label);if(r.pct!=null){const track=document.createElement('div');track.className='progress';const bar=document.createElement('div');bar.className='progress-bar';bar.style.width=Math.max(0,Math.min(100,r.pct*100))+'%';track.append(bar);line.append(track);}$('compareChart').append(line);}}
+$('compareSort').onchange=()=>{$('compareDirection').value=['team','year','conference','division'].includes($('compareSort').value)?'asc':'desc';renderComparison();};$('compareDirection').onchange=renderComparison;
+$('compareForm').onsubmit=async e=>{e.preventDefault();let key;try{key=getApiKey();}catch(err){noticeCompare(err.message,'danger');return;}const choices=[...$('choices').children].map(r=>({team:Number(r.querySelector('select').value),year:Number(r.querySelector('select[aria-label="Season"]').value)}));busy=true;for(const el of $('compareForm').querySelectorAll('input,select,button'))el.disabled=true;comparison=[];renderComparison();const cache=new Map();try{for(const [i,c] of choices.entries()){const franchise=franchises[c.team];noticeCompare(`Loading ${i+1} of ${choices.length}: ${franchise[0]} (${c.year})…`,'info');try{if(!cache.has(c.year)){try{const params=new URLSearchParams({league:'NFL',season:c.year,sport:'american_football'});const response=await fetch('https://api.bigballsdata.com/v1/standings?'+params,{headers:{Authorization:'Bearer '+key,Accept:'application/json'}});const raw=await response.text();if(!response.ok)throw new Error('HTTP '+response.status);const json=JSON.parse(raw);cache.set(c.year,{records:extractStandings(json)});}catch(err){cache.set(c.year,{error:err.message});}}const entry=cache.get(c.year);if(entry.error)throw new Error(entry.error);const records=entry.records.map(raw=>({raw,normalized:normalizeStanding(raw)})).filter(r=>matchesFranchise(r.raw,r.normalized,franchise));const best=records.find(r=>r.normalized.wins!=null&&r.normalized.losses!=null)||records[0];if(!best)throw new Error('Team record not found');const r=best.normalized;comparison.push({...r,year:c.year,diff:r.pf==null||r.pa==null?null:r.pf-r.pa,result:'Loaded'});}catch(err){comparison.push({team:franchise[0],year:c.year,result:err.message});}renderComparison();}const n=comparison.filter(r=>r.result==='Loaded').length;noticeCompare(`${n} of ${choices.length} selections loaded. ${cache.size} season requests.`,n===choices.length?'success':'warning');}finally{busy=false;for(const el of $('compareForm').querySelectorAll('input,select,button'))el.disabled=false;updateChoices();}};
+</script>
+<footer class="text-secondary text-center small py-4">Created by Sean Brady · November 29th, 2026</footer>
+</body>
+</html>

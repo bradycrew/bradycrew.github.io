@@ -21,7 +21,7 @@
 </form></section>
 <div class="row g-3 mb-4"><div class="col-4"><div class="card p-3 shadow-sm"><small>Loaded games</small><strong class="fs-3" id="total">0</strong></div></div><div class="col-4"><div class="card p-3 shadow-sm"><small>Finished</small><strong class="fs-3" id="finished">0</strong></div></div><div class="col-4"><div class="card p-3 shadow-sm"><small>Scheduled</small><strong class="fs-3" id="scheduled">0</strong></div></div></div>
 <section class="card shadow-sm p-4"><div class="row g-3 mb-3 align-items-end"><div class="col-md-4"><h2 class="h5 mb-0">Matchups</h2></div><div class="col-md-4"><label for="search" class="form-label">Search teams</label><input id="search" class="form-control" placeholder="e.g. Packers"></div><div class="col-md-4"><label for="sort" class="form-label">Sort by</label><select id="sort" class="form-select"><option value="team">Home team (A–Z)</option><option value="score">Total score (highest first)</option></select></div></div>
-<div id="message" class="alert alert-secondary" role="status">Select a date and load games.</div><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Date / time</th><th>Away team</th><th>Score (away – home)</th><th>Home team</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="message" class="alert alert-secondary" role="status">Select a date and load games.</div><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Away team</th><th>Score (away – home)</th><th>Home team</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 </div><div id="standingsPanel" hidden>
 <section class="card shadow-sm p-4 mb-4"><h2>NFL Standings</h2><form id="standForm" class="row g-3 align-items-end"><div class="col-md-6"><label for="season" class="form-label">Season</label><select id="season" required class="form-select"><option value="2026" selected>2026</option><option value="2025">2025</option></select></div><div class="col-md-6"><button id="standLoad" class="btn btn-primary w-100">Load standings</button></div></form></section>
@@ -65,9 +65,8 @@ function render() {
   $('rows').replaceChildren();
   for(const g of filtered){
     const row=$('rows').insertRow();
-    const date=Number.isFinite(Date.parse(g.date))?new Date(g.date).toLocaleString():g.date||'—';
     const score=totalScore(g)<0?'—':`${g.awayScore} – ${g.homeScore}`;
-    for(const value of [date,g.away,score,g.home]) row.insertCell().textContent=value;
+    for(const value of [g.away,score,g.home]) row.insertCell().textContent=value;
     const badge=document.createElement('span'); badge.className='badge text-bg-'+(g.status==='finished'?'success':g.status==='scheduled'?'primary':'secondary'); badge.textContent=g.status; row.insertCell().append(badge);
   }
   $('total').textContent=games.length;
@@ -174,3 +173,4 @@ $('compareForm').onsubmit=async e=>{e.preventDefault();let key;try{key=getApiKey
 <footer class="text-secondary text-center small py-4">Created by Sean Brady · November 29th, 2026</footer>
 </body>
 </html>
+

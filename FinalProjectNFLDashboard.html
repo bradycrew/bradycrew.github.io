@@ -107,6 +107,8 @@ function normalizeStanding(r){
  if(conference.includes('AMERICAN'))conference='AFC'; if(conference.includes('NATIONAL'))conference='NFC';
  const confMatch=(conference+' '+division).match(/\b(AFC|NFC)\b/i); if(confMatch)conference=confMatch[1].toUpperCase();
  const direction=division.match(/east|west|north|south/i); if(direction&&conference)division=conference+' '+direction[0][0].toUpperCase()+direction[0].slice(1).toLowerCase();
+ const alignment=getTeamAlignment(r,team);
+ if(alignment){conference=alignment.conference;division=alignment.division;}
  const wins=num(pick(r.wins,r.win,r.w,stats.wins,stats.w,r.won)),losses=num(pick(r.losses,r.loss,r.l,stats.losses,stats.l,r.lost)),ties=num(pick(r.ties,r.draws,r.t,stats.ties,stats.t,r.tied));
  let pct=num(pick(r.win_pct,r.win_percentage,r.winning_percentage,r.pct,stats.win_pct,stats.win_percentage,r.win_percent,r.win_pct_decimal));
  if(pct!==null&&pct>1)pct/=100;
@@ -153,9 +155,26 @@ for(const id of ['teamSearch','conf','divFilter','standSort'])$(id).addEventList
 const franchises = [
 ['Arizona Cardinals','ARI','Cardinals','Phoenix Cardinals','St. Louis Cardinals'],['Atlanta Falcons','ATL','Falcons'],['Baltimore Ravens','BAL','Ravens'],['Buffalo Bills','BUF','Bills'],['Carolina Panthers','CAR','Panthers'],['Chicago Bears','CHI','Bears'],['Cincinnati Bengals','CIN','Bengals'],['Cleveland Browns','CLE','Browns'],['Dallas Cowboys','DAL','Cowboys'],['Denver Broncos','DEN','Broncos'],['Detroit Lions','DET','Lions'],['Green Bay Packers','GB','GNB','Packers'],['Houston Texans','HOU','Texans'],['Indianapolis Colts','IND','Colts','Baltimore Colts'],['Jacksonville Jaguars','JAX','JAC','Jaguars'],['Kansas City Chiefs','KC','KAN','Chiefs'],['Las Vegas Raiders','LV','LVR','OAK','Raiders','Oakland Raiders','Los Angeles Raiders'],['Los Angeles Chargers','LAC','SD','SDG','Chargers','San Diego Chargers'],['Los Angeles Rams','LAR','LA','STL','Rams','St. Louis Rams','Cleveland Rams'],['Miami Dolphins','MIA','Dolphins'],['Minnesota Vikings','MIN','Vikings'],['New England Patriots','NE','NWE','Patriots','Boston Patriots'],['New Orleans Saints','NO','NOR','Saints'],['New York Giants','NYG','Giants'],['New York Jets','NYJ','Jets'],['Philadelphia Eagles','PHI','Eagles'],['Pittsburgh Steelers','PIT','Steelers'],['San Francisco 49ers','SF','SFO','49ers'],['Seattle Seahawks','SEA','Seahawks'],['Tampa Bay Buccaneers','TB','TAM','Buccaneers','Bucs'],['Tennessee Titans','TEN','Titans','Houston Oilers','Tennessee Oilers'],['Washington Commanders','WAS','WSH','Commanders','Washington Football Team','Washington Redskins','Redskins']];
 const canonical=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// NFL alignment for the 2025 and 2026 seasons.
+const teamDivisions = {
+ 'AFC East': ['BUF','MIA','NE','NYJ'],
+ 'AFC North': ['BAL','CIN','CLE','PIT'],
+ 'AFC South': ['HOU','IND','JAX','TEN'],
+ 'AFC West': ['DEN','KC','LV','LAC'],
+ 'NFC East': ['DAL','NYG','PHI','WAS'],
+ 'NFC North': ['CHI','DET','GB','MIN'],
+ 'NFC South': ['ATL','CAR','NO','TB'],
+ 'NFC West': ['ARI','LAR','SF','SEA']
+};
 function matchesFranchise(raw, normalized, franchise){
  const aliases=franchise.map(canonical);
- return [normalized.team,raw.team_name,raw.team_abbreviation,raw.team?.abbreviation,raw.team?.code,raw.team?.name,raw.team?.full_name,raw.team?.display_name,raw.team?.nickname,raw.team?.short_name].some(v=>aliases.includes(canonical(v)));
+ return [normalized.team,raw.team_name,raw.team_display_name,raw.team_full_name,raw.team_abbreviation,raw.team_id,raw.name,raw.team,raw.team?.abbreviation,raw.team?.code,raw.team?.name,raw.team?.full_name,raw.team?.display_name,raw.team?.nickname,raw.team?.short_name].some(v=>aliases.includes(canonical(v)));
+}
+function getTeamAlignment(raw, team){
+ const franchise=franchises.find(f=>matchesFranchise(raw,{team},f));
+ if(!franchise)return null;
+ const division=Object.keys(teamDivisions).find(d=>teamDivisions[d].includes(franchise[1]));
+ return division?{conference:division.split(' ')[0],division}:null;
 }
 
 let comparison=[], busy=false;
@@ -173,4 +192,5 @@ $('compareForm').onsubmit=async e=>{e.preventDefault();let key;try{key=getApiKey
 <footer class="text-secondary text-center small py-4">Created by Sean Brady · November 29th, 2026</footer>
 </body>
 </html>
+
 
